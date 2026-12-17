@@ -1,0 +1,8 @@
+backend/.env
+backend/.env.*
+rds-details.txt
+
+node_modules/
+**/node_modules/
+build/
+**/build/

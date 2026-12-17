@@ -1,0 +1,38 @@
+name: Build and Push
+
+on: 
+  workflow_dispatch:
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: frontend
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v5
+      with:
+        role-to-assume: arn:aws:iam::494770748818:role/Github-Actions-OIDC
+        aws-region: us-east-1
+
+    - name: Login to Amazon ECR
+      uses: aws-actions/amazon-ecr-login@v2
+
+    - name: Build and Push Docker Image
+      uses: docker/build-push-action@v6
+      with:
+        context: frontend
+        file: frontend/Dockerfile
+        push: true
+        tags: 494770748818.dkr.ecr.us-east-1.amazonaws.com/dev/frontend:${{ github.run_number  }}
